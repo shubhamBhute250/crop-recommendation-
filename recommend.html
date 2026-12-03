@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Crop Recommendation | CropAI{% endblock %}
+{% block heading %}Get Recommendation{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h2>Find a suitable crop</h2><p>Enter soil nutrients and local climate values to run your trained model.</p></div><span class="model-pill">✧ Random Forest</span></div>
+<div class="recommend-layout">
+  <form method="post" class="panel input-panel">
+    <div class="panel-title"><div><h3>Soil &amp; weather parameters</h3><p>Fill all seven fields to generate a prediction.</p></div><span class="panel-badge">7 INPUTS</span></div>
+    <div class="form-grid">
+      {% set fields = [('N','Nitrogen (N)','e.g. 90'),('P','Phosphorus (P)','e.g. 42'),('K','Potassium (K)','e.g. 43'),('temperature','Temperature (°C)','e.g. 25.5'),('humidity','Humidity (%)','e.g. 80'),('ph','Soil pH','e.g. 6.5'),('rainfall','Rainfall (mm)','e.g. 200')] %}
+      {% for name, label, hint in fields %}
+      <label class="field"><span>{{ label }}</span><input type="number" step="any" name="{{ name }}" placeholder="{{ hint }}" value="{{ inputs.get(name, '') }}" required></label>
+      {% endfor %}
+    </div>
+    <button class="btn btn-primary submit-btn" type="submit">✧ Predict suitable crop</button>
+    <p class="form-note">Prediction quality depends on your model and training data. Verify results with local agricultural guidance.</p>
+  </form>
+  <div class="panel result-panel">
+    <div class="result-art">🌾</div>
+    {% if prediction %}
+      <div class="result-label">MODEL PREDICTION</div><h2 class="predicted-crop">{{ prediction|title }}</h2>
+      <p>The model predicts this crop based on the values you entered.</p>
+      <div class="result-details"><div><span>N</span><b>{{ inputs.get('N') }}</b></div><div><span>P</span><b>{{ inputs.get('P') }}</b></div><div><span>K</span><b>{{ inputs.get('K') }}</b></div></div>
+      <a class="btn btn-outline" href="{{ url_for('recommend') }}">Make another prediction</a>
+    {% else %}
+      <div class="result-label">YOUR RESULT WILL APPEAR HERE</div><h2>Ready to grow smarter?</h2><p>Submit the form to see the crop predicted by your Random Forest model.</p>
+      <div class="result-checks"><span>✓</span> Soil nutrient analysis<br><span>✓</span> Weather parameter analysis<br><span>✓</span> ML-based crop prediction</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

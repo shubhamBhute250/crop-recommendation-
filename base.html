@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Crop Recommendation AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">🌱</span><span>Crop<span class="brand-light">AI</span><small>SMART AGRICULTURE</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="{{ 'active' if active == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">▦ <span>Dashboard</span></a>
+      <a class="{{ 'active' if active == 'recommend' else '' }}" href="{{ url_for('recommend') }}">✳ <span>Get Recommendation</span></a>
+      <a class="{{ 'active' if active == 'analytics' else '' }}" href="{{ url_for('analytics') }}">▥ <span>Data Analytics</span></a>
+      <a class="{{ 'active' if active == 'dataset' else '' }}" href="{{ url_for('dataset') }}">▤ <span>Dataset Overview</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip"><div class="tip-icon">☀</div><b>Grow smarter.</b><p>Use soil and climate data to support better crop decisions.</p></div>
+      <div class="version">Crop Recommendation AI<br><span>Python · Flask · Random Forest</span></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">SMART FARMING PLATFORM</div><h1>{% block heading %}Dashboard{% endblock %}</h1></div>
+      <div class="top-right"><div class="status-dot"></div><span>Local workspace</span><div class="avatar">🌾</div></div>
+    </header>
+    <section class="page-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </section>
+    <footer>🌿 <span>Crop Recommendation AI</span><span class="footer-sep">·</span> Powered by Python, Flask &amp; Machine Learning</footer>
+  </main>
+</div>
+</body>
+</html>

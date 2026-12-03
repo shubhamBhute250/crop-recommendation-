@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CropAI{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h2>Welcome to your farm intelligence hub</h2><p>Monitor your dataset and explore crop recommendations in one place.</p></div><a class="btn btn-primary" href="{{ url_for('recommend') }}">＋ New Recommendation</a></div>
+{% if not data.dataset_loaded %}
+<div class="notice"><div class="notice-icon">ⓘ</div><div><b>Dataset not connected yet</b><p>Add your <code>Crop_recommendation.csv</code> file to the <code>data/</code> folder to activate live metrics and charts. The rest of the dashboard is ready.</p></div><a href="{{ url_for('dataset') }}">Dataset setup →</a></div>
+{% endif %}
+<div class="stats-grid">
+  <div class="stat-card green"><div class="stat-top"><span>Total Records</span><span class="stat-icon">▤</span></div><div class="stat-value">{{ "{:,}".format(data.total_records) }}</div><div class="stat-foot">Rows in dataset</div></div>
+  <div class="stat-card blue"><div class="stat-top"><span>Crop Classes</span><span class="stat-icon">🌱</span></div><div class="stat-value">{{ data.crop_count }}</div><div class="stat-foot">Unique crop labels</div></div>
+  <div class="stat-card purple"><div class="stat-top"><span>ML Model</span><span class="stat-icon">✧</span></div><div class="stat-value model-value">{{ 'Ready' if data.model_loaded else 'Not trained' }}</div><div class="stat-foot">{{ (data.model_accuracy|string + '% dataset score') if data.model_accuracy is not none else 'Random Forest supported' }}</div></div>
+  <div class="stat-card orange"><div class="stat-top"><span>Dataset Status</span><span class="stat-icon">◉</span></div><div class="stat-value model-value">{{ 'Connected' if data.dataset_loaded else 'Pending' }}</div><div class="stat-foot">{{ data.dataset_columns|length }} columns detected</div></div>
+</div>
+<div class="section-heading"><div><h3>Dataset insights</h3><p>A quick overview of crop labels and soil / weather features.</p></div><a class="text-link" href="{{ url_for('analytics') }}">View analytics →</a></div>
+<div class="charts-grid">
+  <div class="panel chart-panel"><div class="panel-title"><div><h3>Crop distribution</h3><p>Most frequent crop labels in your dataset</p></div><span class="panel-badge">DATA</span></div>
+    {% if data.crop_labels %}<div class="chart-wrap"><canvas id="cropChart"></canvas></div>{% else %}<div class="empty-chart"><span>▥</span><b>Chart will appear here</b><p>Connect the CSV dataset to view crop distribution.</p></div>{% endif %}
+  </div>
+  <div class="panel"><div class="panel-title"><div><h3>Input parameters</h3><p>Average values from the dataset</p></div><span class="panel-badge">FEATURES</span></div>
+    {% if data.feature_stats %}
+      <div class="feature-list">{% for name, value in data.feature_stats.items() %}<div class="feature-row"><span>{{ name|replace('_',' ')|title }}</span><div class="feature-track"><div style="width: {{ [((value|float / 200)*100), 100]|min }}%"></div></div><b>{{ value }}</b></div>{% endfor %}</div>
+    {% else %}<div class="empty-chart compact"><span>⌁</span><b>Feature summary unavailable</b><p>Load the dataset to calculate feature averages.</p></div>{% endif %}
+  </div>
+</div>
+<div class="bottom-grid">
+  <div class="panel"><div class="panel-title"><div><h3>Recent dataset rows</h3><p>Preview of the first records</p></div><a class="text-link" href="{{ url_for('dataset') }}">Open dataset →</a></div>
+    {% if data.dataset_preview %}<div class="table-scroll"><table><thead><tr>{% for col in data.dataset_columns[:5] %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody>{% for row in data.dataset_preview[:5] %}<tr>{% for col in data.dataset_columns[:5] %}<td>{{ row[col] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-inline">No data loaded yet. Add the CSV file to begin.</div>{% endif %}
+  </div>
+  <div class="panel quick-panel"><div class="panel-title"><div><h3>Quick actions</h3><p>Continue working on your project</p></div></div>
+    <a class="action-link" href="{{ url_for('recommend') }}"><span class="action-icon green-bg">✳</span><span><b>Get crop recommendation</b><small>Enter soil and climate values</small></span><strong>→</strong></a>
+    <a class="action-link" href="{{ url_for('analytics') }}"><span class="action-icon blue-bg">▥</span><span><b>Explore analytics</b><small>Review charts and features</small></span><strong>→</strong></a>
+    <a class="action-link" href="{{ url_for('dataset') }}"><span class="action-icon orange-bg">▤</span><span><b>Dataset overview</b><small>Check data quality and columns</small></span><strong>→</strong></a>
+  </div>
+</div>
+{% if data.crop_labels %}
+<script>
+new Chart(document.getElementById('cropChart'), {
+ type:'doughnut',
+ data:{labels:{{ data.crop_labels|tojson }},datasets:[{data:{{ data.crop_values|tojson }},backgroundColor:['#159b65','#45b7a5','#5a8dee','#9b7bea','#f5b544','#f28a55','#e56b82','#69a7d7','#7abf78','#a8b3c5'],borderWidth:0,hoverOffset:5}]},
+ options:{responsive:true,maintainAspectRatio:false,cutout:'66%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:8,padding:14,font:{size:11}}}}}
+});
+</script>
+{% endif %}
+{% endblock %}

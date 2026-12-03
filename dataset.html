@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Dataset Overview | CropAI{% endblock %}
+{% block heading %}Dataset Overview{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h2>Dataset management</h2><p>Check whether your CSV is connected and inspect its structure.</p></div><span class="model-pill">{{ '● CONNECTED' if data.dataset_loaded else '○ NOT CONNECTED' }}</span></div>
+<div class="panel setup-panel">
+  <div class="setup-icon">▤</div><div><h3>Connect your crop dataset</h3><p>Copy your original <code>Crop_recommendation.csv</code> file into the project's <code>data</code> folder. The expected target column is <code>label</code>; input columns should include N, P, K, temperature, humidity, ph and rainfall.</p>
+  <div class="code-path">crop_recommendation_ai_dashboard / data / Crop_recommendation.csv</div>
+  {% if data.dataset_loaded %}<div class="success-line">✓ Dataset loaded successfully.</div>{% else %}<div class="muted-line">Waiting for the CSV file. Restart the Flask app after adding it.</div>{% endif %}
+  </div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card green"><div class="stat-top"><span>Total records</span><span class="stat-icon">▤</span></div><div class="stat-value">{{ "{:,}".format(data.total_records) }}</div><div class="stat-foot">Rows</div></div>
+  <div class="stat-card blue"><div class="stat-top"><span>Columns</span><span class="stat-icon">▥</span></div><div class="stat-value">{{ data.dataset_columns|length }}</div><div class="stat-foot">Fields detected</div></div>
+  <div class="stat-card purple"><div class="stat-top"><span>Crop labels</span><span class="stat-icon">🌱</span></div><div class="stat-value">{{ data.crop_count }}</div><div class="stat-foot">Unique classes</div></div>
+  <div class="stat-card orange"><div class="stat-top"><span>Model file</span><span class="stat-icon">✧</span></div><div class="stat-value model-value">{{ 'Available' if data.model_loaded else 'Not found' }}</div><div class="stat-foot">models/crop_model.pkl</div></div>
+</div>
+<div class="panel"><div class="panel-title"><div><h3>Data preview</h3><p>First eight rows from the connected CSV</p></div></div>
+{% if data.dataset_preview %}<div class="table-scroll"><table><thead><tr>{% for col in data.dataset_columns %}<th>{{ col }}</th>{% endfor %}</tr></thead><tbody>{% for row in data.dataset_preview %}<tr>{% for col in data.dataset_columns %}<td>{{ row[col] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-inline">No dataset preview yet. Follow the setup instructions above.</div>{% endif %}
+</div>
+{% endblock %}

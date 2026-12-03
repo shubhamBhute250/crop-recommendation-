@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Data Analytics | CropAI{% endblock %}
+{% block heading %}Data Analytics{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h2>Understand your agricultural data</h2><p>Visual summaries generated from the connected crop dataset.</p></div><span class="model-pill">LIVE DATA WHEN CSV IS ADDED</span></div>
+<div class="stats-grid mini-stats">
+  <div class="stat-card green"><div class="stat-top"><span>Records</span><span class="stat-icon">▤</span></div><div class="stat-value">{{ "{:,}".format(data.total_records) }}</div></div>
+  <div class="stat-card blue"><div class="stat-top"><span>Crop classes</span><span class="stat-icon">🌱</span></div><div class="stat-value">{{ data.crop_count }}</div></div>
+  <div class="stat-card purple"><div class="stat-top"><span>Features available</span><span class="stat-icon">⌁</span></div><div class="stat-value">{{ data.feature_stats|length }}</div></div>
+  <div class="stat-card orange"><div class="stat-top"><span>Model status</span><span class="stat-icon">✧</span></div><div class="stat-value model-value">{{ 'Ready' if data.model_loaded else 'Pending' }}</div></div>
+</div>
+<div class="panel analytics-panel"><div class="panel-title"><div><h3>Crop class comparison</h3><p>Top crop labels by number of records</p></div></div>
+{% if data.crop_labels %}<div class="large-chart"><canvas id="barChart"></canvas></div>{% else %}<div class="empty-chart"><span>▥</span><b>No dataset available</b><p>Place Crop_recommendation.csv in the data folder to create analytics from your own data.</p></div>{% endif %}
+</div>
+<div class="panel"><div class="panel-title"><div><h3>Average input values</h3><p>Means calculated from available dataset columns</p></div></div>
+{% if data.feature_stats %}<div class="stats-feature-grid">{% for name,value in data.feature_stats.items() %}<div class="feature-stat"><span>{{ name|replace('_',' ')|title }}</span><b>{{ value }}</b><small>Dataset mean</small></div>{% endfor %}</div>{% else %}<div class="empty-inline">Feature statistics will appear when the dataset is connected.</div>{% endif %}
+</div>
+{% if data.crop_labels %}<script>
+new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:{{ data.crop_labels|tojson }},datasets:[{label:'Records',data:{{ data.crop_values|tojson }},backgroundColor:'#159b65',borderRadius:6,maxBarThickness:32}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#edf1ef'}},x:{grid:{display:false}}}}});
+</script>{% endif %}
+{% endblock %}
